@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velocity · Salvador</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F4F0;--sur:#FFFFFF;--sur2:#EEEDE8;--bdr:#E0DED6;--bdr2:#CCCAC0;
+  --tx:#1A1917;--tx2:#595650;--tx3:#98958F;
+  --blue:#1B4FD8;--blue-s:#ECF0FD;--blue-m:#2E63F0;
+  --green:#1A6B45;--green-s:#E5F4EC;
+  --amber:#7A4B00;--amber-s:#FDF3E0;
+  --red:#A0240E;--red-s:#FDF0ED;
+  --purple:#4A2E9E;--purple-s:#EEE9FD;
+  --orange:#7A3B00;--orange-s:#FFF0E0;
+  --r:6px;--rl:10px;
+}
+body{background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;font-family:'DM Sans','Segoe UI',system-ui,sans-serif;min-height:100vh}
+/* ── Layout ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sb{width:196px;flex-shrink:0;background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--bdr)}
+.sb-logo .wm{font-size:13px;font-weight:700;letter-spacing:.4px}
+.sb-logo .wm span{color:var(--blue)}
+.sb-logo .ws{font-size:11px;color:var(--tx3);margin-top:2px}
+nav{flex:1;padding:8px 0;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 16px;font-size:13px;color:var(--tx2);cursor:pointer;border-left:3px solid transparent;transition:all .1s}
+.ni:hover{background:var(--sur2);color:var(--tx)}
+.ni.on{color:var(--blue);font-weight:600;border-left-color:var(--blue);background:var(--blue-s)}
+.ni .ic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.main{flex:1;overflow-y:auto;padding:28px 32px}
+/* ── Utilities ── */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:20px;margin-bottom:16px}
+.sec{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin:20px 0 10px}
+.notice{padding:10px 14px;border-radius:var(--r);font-size:12px;line-height:1.6;margin-bottom:14px;border-left:3px solid}
+.notice.info{background:var(--blue-s);color:var(--blue);border-color:var(--blue-m)}
+.notice.warn{background:var(--amber-s);color:var(--amber);border-color:#C47A00}
+.notice.ok{background:var(--green-s);color:var(--green);border-color:var(--green)}
+.notice.err{background:var(--red-s);color:var(--red);border-color:var(--red)}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.t-blue{background:var(--blue-s);color:var(--blue)}
+.t-green{background:var(--green-s);color:var(--green)}
+.t-amber{background:var(--amber-s);color:var(--amber)}
+.t-red{background:var(--red-s);color:var(--red)}
+.t-purple{background:var(--purple-s);color:var(--purple)}
+.t-orange{background:var(--orange-s);color:var(--orange)}
+.t-gray{background:var(--sur2);color:var(--tx3)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;vertical-align:middle}
+.hidden{display:none!important}
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;font-weight:600;padding:8px 17px;border-radius:var(--r);cursor:pointer;border:1px solid;transition:all .1s;white-space:nowrap}
+.btn-p{background:var(--green);color:#fff;border-color:var(--green)}.btn-p:hover{background:#155E3A}
+.btn-p:disabled{opacity:.5;cursor:not-allowed}
+.btn-s{background:var(--sur);color:var(--tx2);border-color:var(--bdr2)}.btn-s:hover{background:var(--sur2)}
+.btn-g{background:none;color:var(--tx3);border-color:transparent}.btn-g:hover{color:var(--tx);background:var(--sur2)}
+.btn-d{background:none;color:var(--red);border-color:transparent}.btn-d:hover{background:var(--red-s)}
+.btn-sm{padding:5px 11px;font-size:12px}.btn-xs{padding:3px 8px;font-size:11px}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* ── Tables ── */
+.tw{overflow-x:auto;border-radius:var(--rl);border:1px solid var(--bdr);background:var(--sur)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:9px 12px;font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdr);background:var(--sur2);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--bdr);color:var(--tx);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.row-new td{background:#E3F5EB;animation:flashGreen 2s ease-out forwards}
+tr.row-avg td{background:var(--blue-s);font-weight:600}
+tr.row-adl td{background:var(--purple-s)}
+@keyframes flashGreen{0%{background:#A8E6C8}100%{background:#E3F5EB}}
+.num{text-align:right;font-family:'DM Mono','Courier New',monospace;font-size:11px}
+/* ── KPIs ── */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:14px 16px}
+.kpi .kl{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi .kv{font-size:21px;font-weight:700;color:var(--tx);line-height:1.1}
+.kpi .ks{font-size:11px;color:var(--tx3);margin-top:4px}
+/* ── Component cards ── */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin-bottom:24px}
+.ccard{border-radius:var(--rl);padding:15px;border:1px solid transparent}
+.ccard .ch{display:flex;align-items:center;gap:7px;margin-bottom:11px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--tx2)}
+.ccard .cv{font-size:30px;font-weight:800;line-height:1;color:var(--tx)}
+.ccard .cu{font-size:11px;color:var(--tx3);margin-top:3px;margin-bottom:9px}
+.cchain .cr{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);padding:2px 0}
+.cchain .cr.fin{font-weight:700;color:var(--tx);font-size:12px;border-top:1px solid var(--bdr);padding-top:5px;margin-top:2px}
+.ccard .cmini{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr)}
+.ms{text-align:center}.ms .mv{font-size:12px;font-weight:600}.ms .ml{font-size:10px;color:var(--tx3)}
+.ccard .cdevs{font-size:10px;color:var(--tx3);margin-top:8px}
+.wi{font-size:11px;border-left:3px solid;border-radius:0 4px 4px 0;padding:6px 9px;margin-top:8px;line-height:1.5}
+.wi.amber{background:var(--amber-s);color:var(--amber);border-color:#C47A00}
+.wi.orange{background:var(--orange-s);color:var(--orange);border-color:#C45A00}
+/* ── Forms ── */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:14px}
+.fb{border-radius:var(--r);padding:11px 12px;border:1px solid var(--bdr)}
+.fb.jira{background:#F4F7FE;border-color:#C3D2F8}
+.fb.cap{background:#F2FAF5;border-color:#B5DECA}
+.fb.calc{background:var(--purple-s);border-color:#C2B5EF;opacity:.8}
+.fb.err{border-color:var(--red)!important;background:var(--red-s)!important}
+.fb .fsrc{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.src-j{color:var(--blue)}.src-c{color:var(--green)}.src-x{color:var(--purple)}
+.fb label{display:block;font-size:12px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.fb .fh{font-size:10px;color:var(--tx3);margin-bottom:6px;line-height:1.5}
+.fb .fw{font-size:10px;color:var(--red);font-weight:600;margin-top:3px}
+.fb input,.fb select,.fb textarea{font-family:inherit;font-size:13px;width:100%;padding:6px 8px;border-radius:var(--r);border:1px solid var(--bdr2);background:var(--sur);color:var(--tx);outline:none}
+.fb input:focus,.fb select:focus{border-color:var(--blue)}
+.fb input.ok{border-color:var(--green)}
+.fb input.bad{border-color:var(--red)}
+.fb input:disabled{opacity:.5;cursor:not-allowed;background:var(--sur2)}
+.ferr{font-size:10px;color:var(--red);font-weight:600;margin-top:3px;display:none}
+.shdr{font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--r);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.shdr.j{background:var(--blue-s);color:var(--blue)}.shdr.c{background:var(--green-s);color:var(--green)}
+.fsep{border:none;border-top:1px solid var(--bdr);margin:18px 0 14px}
+/* ── Saved banner / val box ── */
+.sbanner{display:none;border-radius:var(--rl);padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.6;position:relative}
+.sbanner .sbx{position:absolute;top:10px;right:14px;background:none;border:none;color:inherit;font-size:18px;cursor:pointer;opacity:.7}
+.sbanner .sbx:hover{opacity:1}
+.vbox{display:none;background:var(--red-s);border:1px solid #F4A89A;border-radius:var(--rl);padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--red)}
+.vbox ul{margin-top:6px;padding-left:1.2rem}.vbox li{margin-bottom:3px}
+/* ── Dev cards ── */
+.dcard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:12px;margin-bottom:8px}
+.dcard.leaving{border-color:#F0C843;background:var(--amber-s)}
+.dcard.gone{opacity:.55}
+.dcard .dt{display:flex;align-items:flex-start;gap:10px}
+.dav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.dm{flex:1}.dm .dn{font-size:13px;font-weight:600}.dm .dd{font-size:11px;color:var(--tx3);margin-top:2px}
+.dar{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.iform{margin-top:11px;padding:12px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r)}
+.iform .it{font-size:12px;font-weight:700;margin-bottom:10px}
+.cbox{background:var(--green-s);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--green);margin-top:8px;line-height:1.7;display:none}
+/* ── ADL inputs ── */
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.ab{border-radius:var(--rl);padding:13px}
+.ab .an{font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:2px;display:flex;align-items:center;gap:7px}
+.ab .as{font-size:10px;color:var(--tx3);margin-bottom:7px}
+.ab input{font-family:inherit;font-size:22px;font-weight:700;width:100%;padding:6px 8px;border-radius:var(--r);border:1px solid var(--bdr2);background:var(--sur);color:var(--tx);outline:none}
+.ab input:focus{border-color:var(--blue)}
+.ab input::placeholder{color:var(--tx3);font-size:17px;font-weight:400}
+/* ── Trends ── */
+.ctabs{display:flex;gap:4px;margin-bottom:11px}
+.ctb{background:none;border:1px solid var(--bdr2);font-size:12px;padding:4px 12px;border-radius:var(--r);cursor:pointer;font-family:inherit;color:var(--tx3)}
+.ctb.on{background:var(--sur2);color:var(--tx);font-weight:600;border-color:var(--bdr)}
+.lr{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2);cursor:pointer;user-select:none}
+.li.dim{opacity:.3}
+.ll{width:18px;height:3px;border-radius:2px;flex-shrink:0}
+/* ── Output ── */
+.outbox{background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rl);padding:18px 20px;font-size:12.5px;font-family:'DM Mono','Courier New',monospace;line-height:1.9;white-space:pre-wrap;color:var(--tx);margin-bottom:14px}
+/* ── Page header ── */
+.ph{margin-bottom:22px}
+.ph h1{font-size:22px;font-weight:700}
+.ph p{font-size:13px;color:var(--tx2);margin-top:4px}
+@media(max-width:680px){.sb{width:50px}.sb .ni>span,.sb-logo .ws,.sb-logo .wm>span:not(:first-child){display:none}.main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-logo">
+    <div class="wm">SAL<span>VADOR</span></div>
+    <div class="ws">Velocity Agent</div>
+  </div>
+  <nav id="nav">
+    <div class="ni on"  data-t="velocity"><span class="ic">⚡</span><span>Velocity</span></div>
+    <div class="ni"     data-t="close">   <span class="ic">✓</span><span>Close Sprint</span></div>
+    <div class="ni"     data-t="capacity"><span class="ic">📋</span><span>Capacity</span></div>
+    <div class="ni"     data-t="adl">     <span class="ic">🎯</span><span>ADL Commit</span></div>
+    <div class="ni"     data-t="team">    <span class="ic">👥</span><span>Team</span></div>
+    <div class="ni"     data-t="history"> <span class="ic">📂</span><span>History</span></div>
+    <div class="ni"     data-t="trends">  <span class="ic">📈</span><span>Trends</span></div>
+    <div class="ni"     data-t="output">  <span class="ic">📤</span><span>Output</span></div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+
+<!-- ═══ VELOCITY ══════════════════════════════════════ -->
+<div id="tab-velocity">
+  <div class="ph"><h1 id="v-title">Velocity</h1><p>Formula × capacity · AI boost · +4 unplanned · ADL committed</p></div>
+  <div class="kpis" id="v-kpis"></div>
+  <div class="sec">Suggested velocity by component</div>
+  <div class="cgrid" id="cgrid"></div>
+  <div class="sec">Focus Factor — last 5 sprints</div>
+  <div class="tw"><table id="fftbl"></table></div>
+</div>
+
+<!-- ═══ CLOSE SPRINT ══════════════════════════════════ -->
+<div id="tab-close" class="hidden">
+  <div class="ph"><h1>Close Sprint</h1><p>Enter completed SPs from Jira and actual days from the capacity sheet. All required — enter 0 if nothing completed.</p></div>
+  <div class="sbanner" id="sb"><button class="sbx" onclick="this.parentElement.style.display='none'">×</button><div id="sb-t" style="font-weight:700;margin-bottom:4px"></div><div id="sb-d"></div></div>
+  <div class="vbox" id="vbox"><strong>Fix before saving:</strong><ul id="vlist"></ul></div>
+  <div class="notice warn">Jira filter: Sprint = [name]_Salvador · Status IN <strong>Done, Pending Release, Won't Do, Duplicate</strong></div>
+  <div class="card" id="cform"></div>
+  <div class="sec" style="margin-top:20px">Next sprint capacity</div>
+  <div class="notice info">Fill once the next sprint's capacity sheet block is ready. Each label tells you which developer row and column to read.</div>
+  <div class="card" id="ncform"></div>
+</div>
+
+<!-- ═══ CAPACITY / EXCEPTIONS ════════════════════════ -->
+<div id="tab-capacity" class="hidden">
+  <div class="ph"><h1>Capacity &amp; Exceptions</h1><p>Trainings auto-loaded from schedule · add unplanned leave / sick days below</p></div>
+  <div class="sec">Training deductions — <span id="cap-sn"></span></div>
+  <div class="tw" style="margin-bottom:16px"><table id="trn-tbl"></table></div>
+  <div class="sec">Manual exceptions (unplanned leave · sick days · ADL-entered)</div>
+  <div class="card" id="exc-list"></div>
+  <div class="card">
+    <div class="sec" style="margin-top:0">Add exception</div>
+    <div class="fgrid">
+      <div class="fb cap"><div class="fsrc src-c">Developer</div><label>Developer</label><div class="fh">Their craft determines which component loses capacity.</div><select id="exc-dev" style="font-size:13px;width:100%;font-family:inherit;padding:6px;border:1px solid var(--bdr2);border-radius:var(--r)"></select></div>
+      <div class="fb cap"><div class="fsrc src-c">Days absent</div><label>Days</label><div class="fh">1.0 = full · 0.5 = half · 0.375 = 3h · 0.25 = 2h</div><input id="exc-days" type="number" min="0.125" max="20" step="0.125" value="1"></div>
+      <div class="fb cap"><div class="fsrc src-c">Note</div><label>Note</label><div class="fh">e.g. "sick leave", "dentist appointment"</div><input id="exc-note" type="text" placeholder="Brief reason"></div>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="addExc()">+ Add exception</button>
+  </div>
+  <div class="sec">Adjusted capacity — <span id="cap-sn2"></span></div>
+  <div class="tw"><table id="cap-tbl"></table></div>
+</div>
+
+<!-- ═══ ADL COMMIT ════════════════════════════════════ -->
+<div id="tab-adl" class="hidden">
+  <div class="ph"><h1>ADL Commitment</h1><p>Override formula+buffer with your committed velocity. Leave blank to use the formula result.</p></div>
+  <div class="notice info" id="adl-notice"></div>
+  <div class="agrid" id="adl-inputs"></div>
+  <div class="fb cap" style="margin-bottom:16px">
+    <div class="fsrc src-c">Rationale</div><label>Notes / rationale</label>
+    <div class="fh">Explain your adjustments. Appears in Output and stored in history.</div>
+    <textarea id="adl-notes" rows="3" style="width:100%;font-size:13px;font-family:inherit;resize:vertical;padding:7px 9px;border:1px solid var(--bdr2);border-radius:var(--r)"></textarea>
+  </div>
+  <div class="btns" style="margin-bottom:20px">
+    <button class="btn btn-p" onclick="saveADL()">Save commitment</button>
+    <span id="adl-ok" class="hidden" style="font-size:12px;color:var(--green);font-weight:600">✓ Saved</span>
+  </div>
+  <div class="sec">Full pipeline</div>
+  <div class="tw" style="margin-bottom:16px"><table id="adl-pipe"></table></div>
+  <div class="sec">Past ADL commitments</div>
+  <div class="tw"><table id="adl-hist"></table></div>
+</div>
+
+<!-- ═══ TEAM ══════════════════════════════════════════ -->
+<div id="tab-team" class="hidden">
+  <div class="ph"><h1>Team</h1><p>Click <strong>Set departure</strong> to record an exact last working day — partial-sprint days calculated automatically.</p></div>
+  <div class="sec">Composition history</div>
+  <div class="card" id="team-tl"></div>
+  <div class="sec" style="margin-top:18px">Roster</div>
+  <div id="team-view"></div>
+</div>
+
+<!-- ═══ HISTORY ═══════════════════════════════════════ -->
+<div id="tab-history" class="hidden">
+  <div class="ph"><h1>Sprint History</h1><p>All closed sprints · click ✎ Edit to correct any value · Velocity tab recalculates immediately</p></div>
+  <div class="tw"><table id="hist-tbl"></table></div>
+</div>
+
+<!-- ═══ TRENDS ════════════════════════════════════════ -->
+<div id="tab-trends" class="hidden">
+  <div class="ph"><h1>Trends</h1></div>
+  <div class="ctabs">
+    <button class="ctb on" onclick="setChartMode('sp',this)">Story points</button>
+    <button class="ctb" onclick="setChartMode('ff',this)">Focus factor</button>
+    <button class="ctb" onclick="setChartMode('days',this)">Productive days</button>
+  </div>
+  <div class="lr" id="chart-leg"></div>
+  <div class="card" style="padding:14px"><div style="position:relative;height:270px"><canvas id="vchart"></canvas></div></div>
+  <div class="sec" style="margin-top:14px">Total SPs per sprint</div>
+  <div class="card" style="padding:14px"><div style="position:relative;height:120px"><canvas id="tchart"></canvas></div></div>
+</div>
+
+<!-- ═══ OUTPUT ════════════════════════════════════════ -->
+<div id="tab-output" class="hidden">
+  <div class="ph"><h1>Output</h1><p>Copy and share with the team.</p></div>
+  <div class="outbox" id="outbox"></div>
+  <div class="btns">
+    <button class="btn btn-p" onclick="copy()">Copy</button>
+    <button class="btn btn-s" onclick="sendPrompt('Format this as a Confluence page:\n'+document.getElementById(\'outbox\').textContent)">Confluence ↗</button>
+    <button class="btn btn-s" onclick="sendPrompt('Create a Slack message:\n'+document.getElementById(\'outbox\').textContent)">Slack ↗</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+const UP = 4; // unplanned buffer SPs
+const COMPS = {
+  backend:   {l:'Backend',           c:'#1B4FD8',bg:'#EEF2FD'},
+  web:       {l:'Web',               c:'#1A6B45',bg:'#EBF6F1'},
+  ios:       {l:'iOS',               c:'#B0295A',bg:'#FBF0F4'},
+  android:   {l:'Android',           c:'#7A4B00',bg:'#FDF6EA'},
+  testing:   {l:'Testing Component', c:'#4A2E9E',bg:'#F0EFFE'},
+  automation:{l:'Automation',        c:'#2A1E7A',bg:'#EEECF8'},
+};
+const C2C = {BE:'backend',FE:'web',iOS:'ios',Android:'android',SET:'automation',QA:'testing',TL:null};
+const CL  = {BE:'Backend Engineer',FE:'Frontend Engineer',iOS:'iOS Engineer',Android:'Android Engineer',SET:'Software Engineer in Test',QA:'Quality Assurance',TL:'Tech Lead'};
+
+const SD = { // sprint date ranges
+  '2026_Q1S1':{s:'2026-01-07',e:'2026-01-20'},'2026_Q1S2':{s:'2026-01-21',e:'2026-02-03'},
+  '2026_Q1S3':{s:'2026-02-04',e:'2026-02-17'},'2026_Q1S4':{s:'2026-02-18',e:'2026-03-17'},
+  '2026_Q1S5':{s:'2026-03-18',e:'2026-03-31'},'2026_Q2S1':{s:'2026-04-01',e:'2026-04-28'},
+  '2026_Q2S2':{s:'2026-04-29',e:'2026-05-12'},'2026_Q2S3':{s:'2026-05-13',e:'2026-05-26'},
+  '2026_Q2S4':{s:'2026-05-27',e:'2026-06-09'},'2026_Q2S5':{s:'2026-06-10',e:'2026-06-23'},
+  '2026_Q3S1':{s:'2026-06-24',e:'2026-07-07'},'2026_Q3S2':{s:'2026-07-08',e:'2026-07-21'},
+};
+
+const TS = { // training schedule (from Excel)
+  'Myrto Salvaraki':      [{d:'2026-02-25',h:4,l:'10:00-14:00'},{d:'2026-03-03',h:4,l:'10:00-14:00'},{d:'2026-03-10',h:4,l:'10:00-14:00'},{d:'2026-03-12',h:4,l:'10:00-14:00'},{d:'2026-03-17',h:4,l:'10:00-14:00'}],
+  'Anastasios Vellis':    [{d:'2026-01-12',h:4,l:'10:00-14:00'},{d:'2026-01-21',h:4,l:'10:00-14:00'},{d:'2026-01-27',h:4,l:'10:00-14:00'},{d:'2026-01-29',h:4,l:'10:00-14:00'},{d:'2026-02-04',h:4,l:'10:00-14:00'}],
+  'Asimina Alafragki':    [{d:'2026-02-05',h:1,l:'16:00-17:00'},{d:'2026-04-29',h:3,l:'12:00-15:00'},{d:'2026-05-08',h:8,l:'09:30-17:30'},{d:'2026-05-12',h:8,l:'10:00-18:00'}],
+  'Ioannis Kalogeropoulos':[{d:'2026-03-06',h:3,l:'10:00-13:00'},{d:'2026-03-13',h:2,l:'10:00-12:00'},{d:'2026-03-20',h:2,l:'10:00-12:00'},{d:'2026-03-27',h:2,l:'10:00-12:00'},{d:'2026-04-29',h:3,l:'12:00-15:00'}],
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+// Seed data from Excel — Q1S3 through Q2S1 (last 5 real closed sprints)
+// tst_d / auto_d = SET/QA combined discipline total (matching Excel method)
+const SEED = {
+  history:[
+    {sprint:'2026_Q1S3',be_sp:20,ios_sp:23,web_sp:60,and_sp:33,dev_sp:7, man_sp:27,aut_sp:19,be_d:9, ios_d:9, web_d:18,and_d:9, tst_d:26.5,auto_d:26.5,webDevs:2},
+    {sprint:'2026_Q1S4',be_sp:18,ios_sp:18,web_sp:54,and_sp:32,dev_sp:10,man_sp:21,aut_sp:24,be_d:7, ios_d:8, web_d:16,and_d:8, tst_d:19,  auto_d:19,  webDevs:2},
+    {sprint:'2026_Q1S5',be_sp:21,ios_sp:38,web_sp:75,and_sp:29,dev_sp:21,man_sp:29,aut_sp:29,be_d:8, ios_d:8, web_d:16,and_d:8, tst_d:24,  auto_d:24,  webDevs:2},
+    {sprint:'2026_Q1S6',be_sp:6, ios_sp:19,web_sp:40,and_sp:34,dev_sp:8, man_sp:26,aut_sp:32,be_d:4, ios_d:8, web_d:15,and_d:8, tst_d:18,  auto_d:18,  webDevs:2},
+    {sprint:'2026_Q2S1',be_sp:48,ios_sp:26,web_sp:40,and_sp:24,dev_sp:4, man_sp:37,aut_sp:26,be_d:15,ios_d:16,web_d:16,and_d:9, tst_d:43,  auto_d:43,  webDevs:1},
+  ],
+  nextSprint:{name:'2026_Q2S3',cap:{backend:9,web:9,ios:9,android:9,testing:9,automation:11},initCap:9},
+  team:[
+    {id:1,name:'Michalis Dobekidis',     craft:'TL',    adj:0,  active:true, leftDate:null,leftSprint:null},
+    {id:2,name:'Ioannis Kalogeropoulos', craft:'FE',    adj:0,  active:false,leftDate:'2026-04-01',leftSprint:'2026_Q2S1'},
+    {id:3,name:'Kostis Podaras',         craft:'FE',    adj:100,active:true, leftDate:null,leftSprint:null},
+    {id:4,name:'Konstantinos Tsomis',    craft:'BE',    adj:100,active:true, leftDate:null,leftSprint:null},
+    {id:5,name:'Myrto Salvaraki',        craft:'SET',   adj:100,active:false,leftDate:'2026-05-15',leftSprint:'2026_Q2S3'},
+    {id:6,name:'Anastasios Vellis',      craft:'SET',   adj:100,active:true, leftDate:null,leftSprint:null},
+    {id:7,name:'Asimina Alafragki',      craft:'QA',    adj:100,active:true, leftDate:null,leftSprint:null},
+    {id:8,name:'Konstantinos Antoniou',  craft:'Android',adj:100,active:true,leftDate:null,leftSprint:null},
+    {id:9,name:'Christian Zarmakoupis',  craft:'iOS',   adj:100,active:true, leftDate:null,leftSprint:null},
+  ],
+  nextDevId:10,
+  exceptions:[],nextExcId:1,
+  aiBoost:{backend:41,web:19,ios:18,android:3,testing:18,automation:18},
+  adlCommitted:{'2026_Q2S2':{backend:24,web:31,ios:26,android:30,testing:34,automation:39,notes:'BH 01/05. Copilot training 29/04. Tst: 9dev+25manual. Auto: 13T+13M+13X.'}},
+  adlDraft:{},
+};
+
+let S = JSON.parse(JSON.stringify(SEED)); // working copy
+let editRow = null, openLF = {}, openAF = {};
+
+// ═══════════════════════════════════════════════════════════════
+// PERSISTENCE — localStorage (works at any hosted URL)
+// ═══════════════════════════════════════════════════════════════
+const SK = 'salvador_v2';
+function save() {
+  try {
+    localStorage.setItem(SK, JSON.stringify({
+      history:S.history, nextSprint:S.nextSprint, team:S.team, nextDevId:S.nextDevId,
+      exceptions:S.exceptions, nextExcId:S.nextExcId, aiBoost:S.aiBoost,
+      adlCommitted:S.adlCommitted, adlDraft:S.adlDraft
+    }));
+  } catch(e){}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SK);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    ['history','nextSprint','team','nextDevId','exceptions','nextExcId','aiBoost','adlCommitted','adlDraft']
+      .forEach(k => { if(d[k] != null) S[k] = d[k]; });
+  } catch(e){}
+}
+function resetAll() {
+  if (!confirm('Reset ALL data to factory defaults?\n\nThis cannot be undone.')) return;
+  localStorage.removeItem(SK);
+  S = JSON.parse(JSON.stringify(SEED));
+  editRow=null; openLF={}; openAF={};
+  renderAll(); showTab('velocity');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CALENDAR HELPERS
+// ═══════════════════════════════════════════════════════════════
+function wdays(s, eExcl) {
+  let c=0, d=new Date(s), end=new Date(eExcl);
+  while(d<end){if(d.getDay()!==0&&d.getDay()!==6)c++;d.setDate(d.getDate()+1);}
+  return c;
+}
+function sprint4date(ds) {
+  const d=new Date(ds);
+  for(const[sn,r] of Object.entries(SD)) if(d>=new Date(r.s)&&d<=new Date(r.e)) return sn;
+  return null;
+}
+function devDays(dev, sn) {
+  if(dev.adj===0) return 0;
+  const r=SD[sn]; if(!r) return 0;
+  const ss=new Date(r.s), se=new Date(r.e);
+  if(dev.leftDate&&new Date(dev.leftDate)<=ss) return 0;
+  if(!dev.active&&!dev.leftDate) return 0;
+  const full=wdays(r.s,r.e);
+  if(dev.leftDate){const ld=new Date(dev.leftDate);if(ld>ss&&ld<=se) return wdays(r.s,dev.leftDate);}
+  if(dev.joinDate){const jd=new Date(dev.joinDate);if(jd>=ss&&jd<=se) return wdays(dev.joinDate,r.e);}
+  return full;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TRAINING / EXCEPTIONS
+// ═══════════════════════════════════════════════════════════════
+function trns4sprint(sn) {
+  const r=SD[sn]; if(!r) return [];
+  const s=new Date(r.s),e=new Date(r.e),res=[];
+  for(const[dn,entries] of Object.entries(TS))
+    for(const t of entries){
+      const d=new Date(t.d);
+      if(d>=s&&d<=e){
+        const dev=S.team.find(x=>x.name===dn);
+        if(dev&&dev.active&&dev.adj>0) res.push({dn,d:t.d,h:t.h,l:t.l,days:+(t.h/8).toFixed(3)});
+      }
+    }
+  return res;
+}
+function trnDed(sn) {
+  const ded={}; for(const k of Object.keys(COMPS)) ded[k]=0;
+  for(const t of trns4sprint(sn)){const dev=S.team.find(x=>x.name===t.dn);if(dev){const c=C2C[dev.craft];if(c)ded[c]+=t.days;}}
+  return ded;
+}
+function excDed() {
+  const ded={}; for(const k of Object.keys(COMPS)) ded[k]=0;
+  for(const ex of S.exceptions){const dev=S.team.find(x=>x.id===ex.devId);if(dev&&dev.active&&dev.adj>0){const c=C2C[dev.craft];if(c)ded[c]+=ex.days;}}
+  return ded;
+}
+function adjCap() {
+  const td=trnDed(S.nextSprint.name),ed=excDed(),adj={};
+  for(const k of Object.keys(COMPS)) adj[k]=Math.max(0,(S.nextSprint.cap[k]||0)-td[k]-ed[k]);
+  return adj;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FF & PIPELINE
+// ═══════════════════════════════════════════════════════════════
+function getFF(r) {
+  const tc=(r.dev_sp||0)+(r.man_sp||0);
+  return {
+    backend:    r.be_d>0?r.be_sp/r.be_d:0,
+    web:        r.web_d>0?r.web_sp/r.web_d:0,
+    ios:        r.ios_d>0?r.ios_sp/r.ios_d:0,
+    android:    r.and_d>0?r.and_sp/r.and_d:0,
+    testing:    r.tst_d>0?tc/r.tst_d:0,
+    automation: r.auto_d>0?r.aut_sp/r.auto_d:0,
+  };
+}
+function avgFF() {
+  const last5=S.history.slice(-5), avg={};
+  for(const k of Object.keys(COMPS)){
+    const v=last5.map(r=>getFF(r)[k]).filter(v=>v>0);
+    avg[k]=v.length?v.reduce((a,b)=>a+b)/v.length:0;
+  }
+  return {avg,last5};
+}
+function pipe() {
+  const {avg,last5}=avgFF(), adj=adjCap(), f={}, b={}, buf={};
+  for(const k of Object.keys(COMPS)){
+    f[k]=adj[k]*avg[k]; b[k]=f[k]*(1+(S.aiBoost[k]||0)/100); buf[k]=b[k]+UP;
+  }
+  const adl=S.adlCommitted[S.nextSprint.name]||{}, com={};
+  for(const k of Object.keys(COMPS)) com[k]=adl[k]!=null?adl[k]:null;
+  return {avg,last5,adj,f,b,buf,com};
+}
+function mixedWeb(last5) {
+  const c=last5.map(r=>r.webDevs||1);
+  if([...new Set(c)].length===1) return null;
+  const two=last5.filter(r=>(r.webDevs||1)===2), one=last5.filter(r=>(r.webDevs||1)===1);
+  return {tc:two.length,oc:one.length,off:one.map(r=>r.web_d>0?r.web_sp/r.web_d:null).filter(Boolean),self:two.length};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// VELOCITY
+// ═══════════════════════════════════════════════════════════════
+function renderVelocity() {
+  const {avg,last5,adj,f,b,buf,com}=pipe();
+  const last=S.history[S.history.length-1];
+  const td=trnDed(S.nextSprint.name);
+  const myrto=S.team.find(d=>d.name==='Myrto Salvaraki');
+  const myrtoD=myrto?devDays(myrto,S.nextSprint.name):0;
+  const tasos=S.team.find(d=>d.name==='Anastasios Vellis');
+  const tasosD=tasos?devDays(tasos,S.nextSprint.name):0;
+  const totalTd=Object.values(td).reduce((s,v)=>s+v,0);
+
+  document.getElementById('v-title').textContent='Velocity — '+S.nextSprint.name;
+  document.getElementById('v-kpis').innerHTML=[
+    ['Sprint',S.nextSprint.name,''],
+    ['Web team','Kostis only','sole FE from Q2S1'],
+    ['Training deds',totalTd>0?totalTd.toFixed(2)+'d':'None','auto-applied from schedule'],
+    ['Automation',`${myrtoD}d + ${tasosD}d = ${S.nextSprint.cap.automation}d`,myrto?.leftDate?`Myrto leaves ${myrto.leftDate}`:''],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="kl">${l}</div><div class="kv" style="font-size:${v.length>12?'14px':'21px'}">${v}</div>${s?`<div class="ks">${s}</div>`:''}</div>`).join('');
+
+  document.getElementById('cgrid').innerHTML=Object.entries(COMPS).map(([k,m])=>{
+    const hasC=com[k]!=null, lastFF=last?getFF(last)[k]:0;
+    const bpct=S.aiBoost[k]||0, me=k==='web'?mixedWeb(last5):null;
+    const oneFF=me&&me.off.length?me.off.reduce((a,b)=>a+b)/me.off.length:null;
+    const isPA=k==='automation'&&myrto?.leftDate;
+    const ded=td[k]||0;
+
+    return`<div class="ccard" style="background:${m.bg}">
+      <div class="ch">
+        <span class="dot" style="background:${m.c}"></span>${m.l}
+        ${bpct>0?`<span class="tag t-blue">+${bpct}%</span>`:''}
+        ${me?`<span class="tag t-amber">mixed-era</span>`:''}
+        ${isPA?`<span class="tag t-orange">⚡ partial</span>`:''}
+        ${hasC?`<span class="tag t-purple">ADL</span>`:''}
+      </div>
+      <div class="cv" style="color:${hasC?'var(--purple)':'var(--tx)'}">${hasC?com[k]:Math.round(buf[k])}</div>
+      <div class="cu">${hasC?'committed SPs':'suggested SPs'}</div>
+      <div class="cchain">
+        <div class="cr"><span>Avg FF × ${adj[k].toFixed(1)}d</span><span>${Math.round(f[k])}</span></div>
+        <div class="cr"><span>+ AI boost ${bpct}%</span><span>${Math.round(b[k])}</span></div>
+        <div class="cr fin"><span>+ ${UP} unplanned buffer</span><span>${Math.round(buf[k])}</span></div>
+        ${hasC?`<div class="cr" style="color:var(--purple);font-weight:700;padding-top:4px"><span>ADL committed</span><span>${com[k]}</span></div>`:''}
+      </div>
+      ${ded>0?`<div class="wi amber">−${ded.toFixed(3)}d training deducted this sprint</div>`:''}
+      ${me?`<div class="wi amber"><strong>Mixed-era FF.</strong> ${me.tc}/5 sprints had 2 FE devs.${oneFF!=null?` Kostis baseline: ${oneFF.toFixed(3)}.`:''} Self-corrects in <strong>${me.self}</strong> sprint${me.self!==1?'s':''}.</div>`:''}
+      ${isPA?`<div class="wi orange"><strong>⚡ Myrto ${myrtoD}d</strong> (leaves ${myrto.leftDate}) + Tasos ${tasosD}d = ${S.nextSprint.cap.automation}d. From Q2S4: Tasos only.</div>`:''}
+      <div class="cmini">
+        <div class="ms"><div class="mv">${avg[k].toFixed(3)}</div><div class="ml">avg FF</div></div>
+        <div class="ms"><div class="mv">${adj[k].toFixed(1)}</div><div class="ml">adj days</div></div>
+        <div class="ms"><div class="mv">${lastFF.toFixed(3)}</div><div class="ml">last FF</div></div>
+      </div>
+      <div class="cdevs">${k==='automation'?`Myrto ${myrtoD}d · Tasos ${tasosD}d`:S.team.filter(d=>d.active&&d.adj>0&&C2C[d.craft]===k).map(d=>d.name.split(' ')[0]).join(', ')||'—'}</div>
+    </div>`;
+  }).join('');
+
+  // FF table
+  const ks=Object.keys(COMPS);
+  const th='<tr><th>Sprint</th>'+Object.values(COMPS).map(m=>`<th class="num" style="max-width:68px;white-space:normal;line-height:1.3">${m.l}</th>`).join('')+'<th>Web era</th></tr>';
+  const tb=last5.map((r,i)=>{
+    const ffs=getFF(r), badge=(r.webDevs||1)===2
+      ?'<span style="background:var(--amber-s);color:var(--amber);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">2 FE devs</span>'
+      :'<span style="background:var(--green-s);color:var(--green);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">Kostis only</span>';
+    return`<tr class="${i===4?'row-avg':''}"><td style="font-weight:${i===4?700:400};white-space:nowrap">${r.sprint}</td>`+ks.map(k=>`<td class="num">${ffs[k].toFixed(3)}</td>`).join('')+`<td>${badge}</td></tr>`;
+  }).join('');
+  const ta='<tr class="row-avg"><td>Avg FF (5sp)</td>'+ks.map(k=>`<td class="num"><strong>${avg[k].toFixed(4)}</strong></td>`).join('')+'<td></td></tr>';
+  document.getElementById('fftbl').innerHTML=`<thead>${th}</thead><tbody>${tb}${ta}</tbody>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLOSE SPRINT
+// ═══════════════════════════════════════════════════════════════
+function renderClose() {
+  const myrto=S.team.find(d=>d.name==='Myrto Salvaraki');
+  const myrtoD=myrto?devDays(myrto,S.nextSprint.name):0;
+  const tasos=S.team.find(d=>d.name==='Anastasios Vellis');
+  const tasosD=tasos?devDays(tasos,S.nextSprint.name):0;
+
+  // ── Close sprint form ──────────────────────────────────────
+  document.getElementById('cform').innerHTML=`
+    <div style="margin-bottom:18px">
+      <div class="shdr c">📋 Sprint being closed</div>
+      <div class="fgrid">
+        <div class="fb cap" id="fb_sprint">
+          <div class="fsrc src-c">Required</div><label>Sprint name</label>
+          <div class="fh">Exactly as in Jira — e.g. 2026_Q2S2. The filter will be "[name]_Salvador".</div>
+          <input id="ns_sprint" type="text" placeholder="e.g. 2026_Q2S2" oninput="onI('sprint',this)">
+          <div class="ferr" id="fe_sprint">Sprint name is required.</div>
+        </div>
+        <div class="fb cap">
+          <div class="fsrc src-c">Quick fill</div><label>Pre-fill Q2S2 confirmed days</label>
+          <div class="fh">Fills capacity sheet days for Q2S2. You still enter all SPs from Jira.</div>
+          <button class="btn btn-s btn-sm" style="margin-top:6px" onclick="prefill()">Pre-fill Q2S2 days →</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="shdr j">📊 Backend — Konstantinos Tsomis BE</div>
+      <div class="fgrid">
+        <div class="fb jira" id="fb_be_sp"><div class="fsrc src-j">Jira → Story Points</div><label>Backend completed SPs</label><div class="fh">Filter + component = <strong>Backend</strong> → sum Story Points</div><input id="ns_be_sp" type="number" min="0" placeholder="0" oninput="onI('be_sp',this);up()"><div class="ferr" id="fe_be_sp">Enter 0 if none.</div></div>
+        <div class="fb cap" id="fb_be_d"><div class="fsrc src-c">Capacity sheet · row "Konstantinos Tsomis BE" · col J</div><label>Backend days — Tsomis actual</label><div class="fh">Col J (Actual Capacity)</div><input id="ns_be_d" type="number" min="0" max="20" step="0.5" placeholder="e.g. 7" oninput="onI('be_d',this);up()"><div class="ferr" id="fe_be_d">Must be &gt; 0.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="shdr j">📊 Web — Kostis Podaras FE (sole Web developer from Q2S1)</div>
+      <div class="fgrid">
+        <div class="fb jira" id="fb_web_sp"><div class="fsrc src-j">Jira → Story Points</div><label>Web completed SPs</label><div class="fh">Filter + component = <strong>Web</strong> → sum Story Points. All SPs = Kostis's work only.</div><input id="ns_web_sp" type="number" min="0" placeholder="0" oninput="onI('web_sp',this);up()"><div class="ferr" id="fe_web_sp">Enter 0 if none.</div></div>
+        <div class="fb cap" id="fb_web_d"><div class="fsrc src-c">Capacity sheet · row "Kostis Podaras FE" · col J</div><label>Web days — Kostis actual</label><div class="fh"><strong style="color:var(--red)">NOT</strong> the Frontend discipline total.</div><input id="ns_web_d" type="number" min="0" max="20" step="0.5" placeholder="e.g. 8" oninput="onI('web_d',this);up()"><div class="ferr" id="fe_web_d">Must be &gt; 0.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="shdr j">📊 iOS — Christian Zarmakoupis</div>
+      <div class="fgrid">
+        <div class="fb jira" id="fb_ios_sp"><div class="fsrc src-j">Jira → Story Points</div><label>iOS completed SPs</label><div class="fh">Filter + component = <strong>iOS</strong> → sum Story Points</div><input id="ns_ios_sp" type="number" min="0" placeholder="0" oninput="onI('ios_sp',this);up()"><div class="ferr" id="fe_ios_sp">Enter 0 if none.</div></div>
+        <div class="fb cap" id="fb_ios_d"><div class="fsrc src-c">Capacity sheet · row "Christian Zarmakoupis iOS" · col J</div><label>iOS days — Zarmakoupis actual</label><div class="fh">Col J (Actual Capacity)</div><input id="ns_ios_d" type="number" min="0" max="20" step="0.5" placeholder="e.g. 8" oninput="onI('ios_d',this);up()"><div class="ferr" id="fe_ios_d">Must be &gt; 0.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="shdr j">📊 Android — Konstantinos Antoniou</div>
+      <div class="fgrid">
+        <div class="fb jira" id="fb_and_sp"><div class="fsrc src-j">Jira → Story Points</div><label>Android completed SPs</label><div class="fh">Filter + component = <strong>Android</strong> → sum Story Points</div><input id="ns_and_sp" type="number" min="0" placeholder="0" oninput="onI('and_sp',this);up()"><div class="ferr" id="fe_and_sp">Enter 0 if none.</div></div>
+        <div class="fb cap" id="fb_and_d"><div class="fsrc src-c">Capacity sheet · row "Kostas Antoniou Android" · col J</div><label>Android days — Antoniou actual</label><div class="fh">Col J (Actual Capacity)</div><input id="ns_and_d" type="number" min="0" max="20" step="0.5" placeholder="e.g. 8" oninput="onI('and_d',this);up()"><div class="ferr" id="fe_and_d">Must be &gt; 0.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="shdr c" style="background:var(--green-s);color:var(--green)">📊 Testing Component — Asimina Alafragki QA · two Jira fields + one capacity field</div>
+      <div class="notice info" style="margin-bottom:10px">Testing Component SPs = Dev Task SPs + Manual QA SPs. Enter both — the agent sums them. Focus Factor = total ÷ SET/QA combined days (matching Excel method).</div>
+      <div class="fgrid">
+        <div class="fb jira" id="fb_dev_sp"><div class="fsrc src-j">Jira → "Testing Story Points" custom field</div><label>Dev Task SPs</label><div class="fh">Filter + component IN Web/Backend/iOS/Android → sum the <strong>"Testing Story Points" custom field</strong> (NOT Story Points)</div><input id="ns_dev_sp" type="number" min="0" placeholder="0" oninput="onI('dev_sp',this);tst();up()"><div class="ferr" id="fe_dev_sp">Enter 0 if none.</div></div>
+        <div class="fb jira" id="fb_man_sp"><div class="fsrc src-j">Jira → Story Points · component = Testing</div><label>Manual QA SPs</label><div class="fh">Filter + component = <strong>Testing</strong> + Dev SP = 0 → sum Story Points</div><input id="ns_man_sp" type="number" min="0" placeholder="0" oninput="onI('man_sp',this);tst();up()"><div class="ferr" id="fe_man_sp">Enter 0 if none.</div></div>
+        <div class="fb cap" id="fb_tst_d">
+          <div class="fsrc src-c">Capacity sheet · SET/QA discipline total (all 3 combined)</div>
+          <label>Testing days — SET/QA combined total</label>
+          <div class="fh">Use the <strong>SET/QA discipline total</strong> (Myrto + Tasos + Asimina combined). This matches the Excel method. E.g. Q2S2: Myrto 8 + Tasos 8 + Asimina 7 = 23, minus any training deductions.
+          ${myrto?.leftDate?`<br><strong style="color:var(--orange)">Q2S3: Myrto worked ${myrtoD}d (leaves ${myrto.leftDate}). SET/QA total ≈ ${myrtoD}+${tasosD}+9=${myrtoD+tasosD+9}d.</strong>`:''}</div>
+          <input id="ns_tst_d" type="number" min="0" max="60" step="0.125" placeholder="e.g. 20.625" oninput="onI('tst_d',this);up()">
+          <div class="ferr" id="fe_tst_d">Must be &gt; 0.</div>
+        </div>
+        <div class="fb calc"><div class="fsrc src-x">∑ Calculated</div><label>Testing total SPs</label><div class="fh">Dev Task + Manual QA. Auto-summed. This ÷ combined days = Testing FF.</div><input id="ns_tst_tot" disabled placeholder="= Dev Task + Manual QA" style="font-size:17px;font-weight:700"></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="shdr j">📊 Automation — Myrto Salvaraki SET + Anastasios Vellis SET</div>
+      <div class="fgrid">
+        <div class="fb jira" id="fb_aut_sp"><div class="fsrc src-j">Jira → Story Points · component = Automation</div><label>Automation completed SPs</label><div class="fh">Filter + component = <strong>Automation</strong> + Testing SP = 0 → sum Story Points</div><input id="ns_aut_sp" type="number" min="0" placeholder="0" oninput="onI('aut_sp',this);up()"><div class="ferr" id="fe_aut_sp">Enter 0 if none.</div></div>
+        <div class="fb cap" id="fb_auto_d">
+          <div class="fsrc src-c">Capacity sheet · same SET/QA combined total</div>
+          <label>Automation days — same as Testing days</label>
+          <div class="fh">Use the same SET/QA discipline total as Testing days (same combined denominator = same FF method).
+          ${myrto?.leftDate?`<br><strong style="color:var(--orange)">Q2S3: enter ${myrtoD+tasosD+9}d (same as Testing days).</strong>`:''}</div>
+          <input id="ns_auto_d" type="number" min="0" max="60" step="0.5" placeholder="e.g. 20.625" oninput="onI('auto_d',this);up()">
+          <div class="ferr" id="fe_auto_d">Must be &gt; 0.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live preview -->
+    <div id="preview-area" style="display:none;margin-bottom:18px">
+      <div class="sec" style="margin-top:0">Live FF preview</div>
+      <div class="tw"><table id="prev-tbl"></table></div>
+    </div>
+
+    <div class="fsep"></div>
+    <div class="btns">
+      <button class="btn btn-p" onclick="saveSprint()">Add sprint to history →</button>
+      <span style="font-size:12px;color:var(--tx3)">Velocity tab updates immediately. All fields required — enter 0 for any component with no completions.</span>
+    </div>`;
+
+  // ── Next sprint capacity ───────────────────────────────────
+  const ncFields=[
+    {k:'name', l:'Next sprint name',                    h:'Exactly as in Jira (e.g. 2026_Q2S4)',              t:'text'},
+    {k:'be',   l:'Backend days — Tsomis actual',         h:'Row "Konstantinos Tsomis BE" → col J Actual'},
+    {k:'web',  l:'Web days — Kostis Podaras actual',     h:'Row "Kostis Podaras FE" → col J. NOT Frontend discipline total.'},
+    {k:'ios',  l:'iOS days — Zarmakoupis actual',        h:'Row "Christian Zarmakoupis iOS" → col J'},
+    {k:'and',  l:'Android days — Antoniou actual',       h:'Row "Kostas Antoniou Android" → col J'},
+    {k:'tst',  l:'Testing days — SET/QA combined total', h:'SET/QA discipline total from capacity sheet (Myrto+Tasos+Asimina combined).'},
+    {k:'auto', l:'Automation days — same SET/QA total',  h:'Same value as Testing days (same combined denominator).'},
+    {k:'init', l:'Initial capacity per developer',        h:'9 standard · 8 one bank holiday · 7 two bank holidays · 17 double sprint'},
+  ];
+  const cmap={be:'backend',web:'web',ios:'ios',and:'android',tst:'testing',auto:'automation'};
+  document.getElementById('ncform').innerHTML=`<div class="fgrid">`+ncFields.map(f=>`
+    <div class="fb cap">
+      <div class="fsrc src-c">2026_Capacity sheet · col J Actual</div>
+      <label>${f.l}</label><div class="fh">${f.h}</div>
+      <input id="nc_${f.k}" type="${f.t||'number'}"
+        value="${f.k==='name'?S.nextSprint.name:f.k==='init'?S.nextSprint.initCap:(S.nextSprint.cap[cmap[f.k]]||'')}"
+        placeholder="${f.t==='text'?'e.g. 2026_Q2S4':'from sheet'}"
+        oninput="ncI('${f.k}',this)">
+    </div>`).join('')+`</div>`;
+}
+
+function ncI(k,el){
+  const m={be:'backend',web:'web',ios:'ios',and:'android',tst:'testing',auto:'automation'};
+  if(k==='name')S.nextSprint.name=el.value;
+  else if(k==='init')S.nextSprint.initCap=parseFloat(el.value)||0;
+  else if(m[k])S.nextSprint.cap[m[k]]=parseFloat(el.value)||0;
+  save();renderVelocity();
+}
+
+// ── form helpers ───────────────────────────────────────
+function onI(key,el){
+  if(el.value!==''){el.classList.add('ok');el.classList.remove('bad');const fb=el.closest('.fb');if(fb)fb.classList.remove('err');const fe=document.getElementById('fe_'+key);if(fe)fe.style.display='none';}
+  document.getElementById('vbox').style.display='none';
+}
+function tst(){
+  const d=parseFloat(document.getElementById('ns_dev_sp')?.value)||0;
+  const m=parseFloat(document.getElementById('ns_man_sp')?.value)||0;
+  const t=document.getElementById('ns_tst_tot');
+  if(t)t.value=(d||m)?d+m:'';
+}
+function gn(id){const v=parseFloat(document.getElementById(id)?.value);return isNaN(v)?null:v;}
+function gs(id){return document.getElementById(id)?.value?.trim()||'';}
+
+function up(){ // live preview
+  const r={be_sp:gn('ns_be_sp'),be_d:gn('ns_be_d')||1,web_sp:gn('ns_web_sp'),web_d:gn('ns_web_d')||1,ios_sp:gn('ns_ios_sp'),ios_d:gn('ns_ios_d')||1,and_sp:gn('ns_and_sp'),and_d:gn('ns_and_d')||1,dev_sp:gn('ns_dev_sp'),man_sp:gn('ns_man_sp'),tst_d:gn('ns_tst_d')||1,aut_sp:gn('ns_aut_sp'),auto_d:gn('ns_auto_d')||1};
+  const hasAny=Object.values(r).some(v=>v!=null&&v>=0);
+  const pa=document.getElementById('preview-area');if(!pa)return;
+  if(!hasAny){pa.style.display='none';return;}pa.style.display='';
+  const filled={}; for(const k of Object.keys(r)) filled[k]=r[k]??0;
+  const cur=avgFF().avg;
+  const nl5=[...S.history.slice(-4),{...filled,sprint:'_preview',webDevs:1}];
+  const na={};for(const k of Object.keys(COMPS)){const v=nl5.map(x=>getFF(x)[k]).filter(v=>v>0);na[k]=v.length?v.reduce((a,b)=>a+b)/v.length:0;}
+  const ffs=getFF(filled);
+  const th='<tr><th>Component</th><th class="num">This sprint FF</th><th class="num">Current avg FF</th><th class="num">New avg FF</th><th class="num">Change</th></tr>';
+  const tb=Object.entries(COMPS).map(([k,m])=>{
+    const d=na[k]-cur[k];
+    const ch=Math.abs(d)<0.001?`<span class="tag t-gray">—</span>`:d>0?`<span class="tag t-green">↑ +${d.toFixed(3)}</span>`:`<span class="tag t-amber">↓ ${d.toFixed(3)}</span>`;
+    return`<tr><td><span class="dot" style="background:${m.c};margin-right:6px"></span>${m.l}</td><td class="num" style="font-weight:600">${ffs[k].toFixed(3)}</td><td class="num" style="color:var(--tx3)">${cur[k].toFixed(4)}</td><td class="num">${na[k].toFixed(4)}</td><td class="num">${ch}</td></tr>`;
+  }).join('');
+  document.getElementById('prev-tbl').innerHTML=`<thead>${th}</thead><tbody>${tb}</tbody>`;
+}
+
+function prefill(){
+  // Pre-fill confirmed Q2S2 capacity days from the capacity sheet
+  const vals={ns_sprint:'2026_Q2S2',ns_be_d:'7',ns_web_d:'8',ns_ios_d:'8',ns_and_d:'8',ns_auto_d:'23'};
+  for(const[id,v] of Object.entries(vals)){const e=document.getElementById(id);if(e){e.value=v;e.classList.add('ok');}}
+  document.getElementById('ns_tst_d').placeholder='e.g. 20.625 (23 total − 2.375 Asimina training)';
+  showBanner('ℹ Q2S2 capacity days pre-filled.','BE=7 · Web=8 · iOS=8 · Android=8 · Auto=23 (Myrto 8+Tasos 8+Asimina 7). Testing/Automation days: enter 23 − Asimina training (2.375d) = 20.625. Enter all SP values from Jira.','var(--blue)');
+}
+
+function validate(){
+  const errs=[];
+  if(!gs('ns_sprint')){errs.push('Sprint name required.');mark('sprint','Required.');}
+  for(const f of ['be_sp','web_sp','ios_sp','and_sp','dev_sp','man_sp','aut_sp']){
+    if(gn('ns_'+f)===null){errs.push(f.replace('_sp','').toUpperCase()+' SPs: required (enter 0 if none).');mark(f,'Enter 0 if none.');}
+  }
+  for(const[f,l] of [['be_d','Backend days'],['web_d','Web days'],['ios_d','iOS days'],['and_d','Android days'],['tst_d','Testing days'],['auto_d','Automation days']]){
+    const v=gn('ns_'+f);if(v===null||v<=0){errs.push(`${l}: required, must be > 0.`);mark(f,'Must be > 0.');}
+  }
+  return errs;
+}
+function mark(k,msg){
+  const e=document.getElementById('ns_'+k);if(e){e.classList.add('bad');e.closest('.fb')?.classList.add('err');}
+  const fe=document.getElementById('fe_'+k);if(fe){fe.textContent=msg;fe.style.display='block';}
+}
+function showBanner(title,detail,bg='var(--green)'){
+  const b=document.getElementById('sb');b.style.background=bg;b.style.color='#fff';
+  document.getElementById('sb-t').textContent=title;
+  document.getElementById('sb-d').textContent=detail;
+  b.style.display='block';b.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function saveSprint(){
+  const errs=validate();
+  if(errs.length){
+    const vb=document.getElementById('vbox');
+    document.getElementById('vlist').innerHTML=errs.map(e=>`<li>${e}</li>`).join('');
+    vb.style.display='block';vb.scrollIntoView({behavior:'smooth',block:'nearest'});return;
+  }
+  const row={sprint:gs('ns_sprint'),be_sp:gn('ns_be_sp'),be_d:gn('ns_be_d'),web_sp:gn('ns_web_sp'),web_d:gn('ns_web_d'),ios_sp:gn('ns_ios_sp'),ios_d:gn('ns_ios_d'),and_sp:gn('ns_and_sp'),and_d:gn('ns_and_d'),dev_sp:gn('ns_dev_sp'),man_sp:gn('ns_man_sp'),tst_d:gn('ns_tst_d'),aut_sp:gn('ns_aut_sp'),auto_d:gn('ns_auto_d'),webDevs:1};
+  const ex=S.history.findIndex(r=>r.sprint===row.sprint);
+  if(ex!==-1){if(!confirm(`Sprint "${row.sprint}" exists. Overwrite?`))return;S.history.splice(ex,1);}
+  const prevAvg=avgFF().avg;
+  S.history.push(row);
+  const newAvg=avgFF().avg;
+  const dropped=S.history.length>5?S.history[S.history.length-6]?.sprint:null;
+  const changes=Object.keys(COMPS).map(k=>{const d=newAvg[k]-prevAvg[k];return Math.abs(d)<0.001?null:`${COMPS[k].l} FF ${d>0?'↑+':'↓'}${d.toFixed(3)}`;}).filter(Boolean);
+  showBanner(`✓ Sprint "${row.sprint}" saved.`,(dropped?`"${dropped}" rolled out of window. `:'')+( changes.length?changes.join(' · '):'No significant FF change.'));
+  save();renderAll();
+  document.getElementById('vbox').style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CAPACITY
+// ═══════════════════════════════════════════════════════════════
+function renderCapacity(){
+  ['cap-sn','cap-sn2'].forEach(id=>document.getElementById(id).textContent=S.nextSprint.name);
+  const trns=trns4sprint(S.nextSprint.name);
+  const trTh='<tr><th>Developer</th><th>Component</th><th>Date</th><th>Time</th><th class="num">Hours</th><th class="num">Days deducted</th><th>Source</th></tr>';
+  const trTb=trns.length?trns.map(t=>{const dev=S.team.find(d=>d.name===t.dn);const c=dev?C2C[dev.craft]:null;return`<tr><td>${t.dn}</td><td>${c?COMPS[c]?.l:'—'}</td><td>${t.d}</td><td>${t.l}</td><td class="num">${t.h}h</td><td class="num" style="color:var(--red);font-weight:600">−${t.days.toFixed(3)}d</td><td><span class="tag t-green">auto-applied</span></td></tr>`;}).join(''):`<tr><td colspan="7" style="color:var(--tx3);padding:12px">No training sessions in ${S.nextSprint.name} (${SD[S.nextSprint.name]?.s||'?'} – ${SD[S.nextSprint.name]?.e||'?'}).</td></tr>`;
+  document.getElementById('trn-tbl').innerHTML=`<thead>${trTh}</thead><tbody>${trTb}</tbody>`;
+  document.getElementById('exc-dev').innerHTML=S.team.filter(d=>d.active&&d.adj>0).map(d=>`<option value="${d.id}">${d.name} (${COMPS[C2C[d.craft]]?.l||'—'})</option>`).join('');
+  const el=document.getElementById('exc-list');
+  if(!S.exceptions.length){el.innerHTML='<p style="color:var(--tx3);font-size:13px">No manual exceptions for '+S.nextSprint.name+'.</p>';}
+  else el.innerHTML=S.exceptions.map(ex=>{const dev=S.team.find(d=>d.id===ex.devId);const c=dev?C2C[dev.craft]:null;return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr);flex-wrap:wrap"><span class="tag t-amber">Manual</span><span style="font-size:13px;font-weight:600;flex:1">${dev?.name||'—'}</span><span class="tag t-gray">${c?COMPS[c]?.l:'—'}</span><span style="font-family:monospace;font-size:11px;color:var(--red);font-weight:700">−${ex.days.toFixed(3)}d</span><span style="font-size:12px;color:var(--tx3);flex:2">${ex.note||''}</span><button class="btn btn-g btn-xs" onclick="rmExc(${ex.id})">✕</button></div>`;}).join('');
+  const td=trnDed(S.nextSprint.name),ed=excDed(),adj=adjCap();
+  const cTh='<tr><th>Component</th><th>Active developers</th><th class="num">Planned</th><th class="num">Training</th><th class="num">Manual</th><th class="num">Adjusted</th></tr>';
+  const cTb=Object.entries(COMPS).map(([k,m])=>{const devs=S.team.filter(d=>d.active&&d.adj>0&&C2C[d.craft]===k).map(d=>d.name.split(' ')[0]).join(', ')||'—',base=S.nextSprint.cap[k]||0,t=td[k]||0,e=ed[k]||0;const fmt=v=>v>0?`<span style="color:var(--red);font-weight:600">−${v.toFixed(3)}</span>`:`<span style="color:var(--tx3)">—</span>`;return`<tr><td><span class="dot" style="background:${m.c};margin-right:7px"></span>${m.l}</td><td style="font-size:11px;color:var(--tx3)">${devs}</td><td class="num">${base}</td><td class="num">${fmt(t)}</td><td class="num">${fmt(e)}</td><td class="num" style="color:var(--green);font-weight:700">${adj[k].toFixed(3)}</td></tr>`;}).join('');
+  document.getElementById('cap-tbl').innerHTML=`<thead>${cTh}</thead><tbody>${cTb}</tbody>`;
+}
+function addExc(){const devId=parseInt(document.getElementById('exc-dev').value),days=parseFloat(document.getElementById('exc-days').value)||0,note=document.getElementById('exc-note').value;if(!devId||!days)return;S.exceptions.push({id:S.nextExcId++,devId,days,note});save();renderCapacity();renderVelocity();}
+function rmExc(id){S.exceptions=S.exceptions.filter(e=>e.id!==id);save();renderCapacity();renderVelocity();}
+
+// ═══════════════════════════════════════════════════════════════
+// ADL COMMIT
+// ═══════════════════════════════════════════════════════════════
+function renderADL(){
+  const{f,b,buf,com}=pipe();
+  const adl=S.adlCommitted[S.nextSprint.name]||{};
+  document.getElementById('adl-notice').textContent=`Setting committed velocity for ${S.nextSprint.name}. Leave any field blank to use formula + buffer.`;
+  document.getElementById('adl-inputs').innerHTML=Object.entries(COMPS).map(([k,m])=>{
+    const buv=Math.round(buf[k]),val=S.adlDraft[k]!=null&&S.adlDraft[k]!==''?S.adlDraft[k]:(adl[k]!=null?adl[k]:'');
+    const me=k==='web'?mixedWeb(pipe().last5):null;
+    const ao=k==='automation'?`<div style="font-size:10px;color:var(--orange);font-weight:600;margin-bottom:4px">⚡ Partial sprint — Myrto leaves 15/05</div>`:'';
+    return`<div class="ab" style="background:${m.bg}">
+      ${me?`<div style="font-size:10px;color:var(--amber);font-weight:600;margin-bottom:4px">⚠ Mixed-era FF — may be optimistic</div>`:''}
+      ${ao}
+      <div class="an"><span class="dot" style="background:${m.c}"></span>${m.l}</div>
+      <div class="as">Formula ${Math.round(f[k])} → +AI ${Math.round(b[k])} → +4 buffer = <strong>${buv}</strong> · leave blank to use ${buv}</div>
+      <input id="adl_${k}" type="number" value="${val}" placeholder="${buv}" oninput="S.adlDraft['${k}']=parseInt(this.value)||'';save()">
+    </div>`;
+  }).join('');
+  document.getElementById('adl-notes').value=S.adlDraft.notes||adl.notes||'';
+  const{avg}=avgFF(), ks=Object.keys(COMPS);
+  const ph='<tr><th>Component</th><th class="num">Formula</th><th class="num">+AI</th><th class="num">+4 buffer</th><th class="num">ADL committed</th><th class="num">Δ</th></tr>';
+  const pb=Object.entries(COMPS).map(([k,m])=>{const bv=Math.round(buf[k]),c=com[k];const d=c!=null?c-bv:null;const ds=d!=null?`<span style="color:${d>0?'var(--purple)':d<0?'var(--red)':'var(--green)'}">${d>0?'+':''}${d}</span>`:'—';return`<tr><td><span class="dot" style="background:${m.c};margin-right:6px"></span>${m.l}</td><td class="num">${Math.round(f[k])}</td><td class="num">${Math.round(b[k])}</td><td class="num" style="font-weight:600">${bv}</td><td class="num" style="color:var(--purple);font-weight:700">${c!=null?c:'—'}</td><td class="num">${ds}</td></tr>`;}).join('');
+  document.getElementById('adl-pipe').innerHTML=`<thead>${ph}</thead><tbody>${pb}</tbody>`;
+  const hh='<tr><th>Sprint</th>'+Object.values(COMPS).map(m=>`<th class="num" style="white-space:normal;max-width:62px;line-height:1.3">${m.l}</th>`).join('')+'<th>Notes</th></tr>';
+  const ht=Object.keys(S.adlCommitted).sort().map(sn=>{const a=S.adlCommitted[sn];return`<tr class="${sn===S.nextSprint.name?'row-adl':''}"><td style="font-weight:${sn===S.nextSprint.name?700:400};white-space:nowrap">${sn}</td>${ks.map(k=>`<td class="num">${a[k]!=null?a[k]:'—'}</td>`).join('')}<td style="font-size:11px;color:var(--tx3);max-width:220px;white-space:normal">${a.notes||''}</td></tr>`;}).join('');
+  document.getElementById('adl-hist').innerHTML=`<thead>${hh}</thead><tbody>${ht}</tbody>`;
+}
+function saveADL(){
+  for(const k of Object.keys(COMPS)){const e=document.getElementById('adl_'+k);S.adlDraft[k]=e?parseInt(e.value)||'':'';}
+  S.adlDraft.notes=document.getElementById('adl-notes').value;
+  S.adlCommitted[S.nextSprint.name]={...S.adlDraft};
+  save();const m=document.getElementById('adl-ok');m.classList.remove('hidden');setTimeout(()=>m.classList.add('hidden'),2200);
+  renderVelocity();renderADL();renderOutput();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEAM
+// ═══════════════════════════════════════════════════════════════
+function renderTeam(){
+  const myrto=S.team.find(d=>d.name==='Myrto Salvaraki');
+  const myrtoD=myrto?.leftDate?devDays(myrto,'2026_Q2S3'):null;
+  document.getElementById('team-tl').innerHTML=[
+    {date:'Before Q1S1',event:'Team founded',detail:'Web: Ioannis + Kostis (2 FE devs). Automation: Myrto + Tasos (2 SET).'},
+    {date:'2026_Q2S1 (01/04)',event:'Ioannis Kalogeropoulos — departed',detail:'FE/Web. Web = Kostis only from Q2S1.',col:'var(--red)'},
+    ...(myrto?.leftDate?[{date:`${myrto.leftDate} (${myrto.leftSprint})`,event:'Myrto Salvaraki — last working day',detail:`SET/Automation. Works ${myrtoD}d in Q2S3. From Q2S4: Automation = Tasos only.`,col:'var(--orange)',partial:true,pn:`${myrtoD}/9 days in Q2S3`}]:[]),
+  ].map(ev=>`<div style="display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--bdr)">
+    <div style="font-size:11px;color:var(--tx3);min-width:130px;padding-top:2px">${ev.date}</div>
+    <div><div style="font-size:12px;font-weight:600;color:${ev.col||'var(--tx)'}">${ev.event}</div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:2px">${ev.detail}</div>
+    ${ev.partial?`<div class="tag t-orange" style="margin-top:4px">⚡ Mid-sprint · ${ev.pn}</div>`:''}
+    </div></div>`).join('');
+
+  const compOrder=['backend','web','ios','android','automation','testing'];
+  const byC={}; for(const k of compOrder) byC[k]=[];
+  const oh=[];
+  for(const dev of S.team){const c=C2C[dev.craft];if(c)byC[c].push(dev);else oh.push(dev);}
+  const ini=n=>n.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+  let html='';
+
+  for(const comp of compOrder){
+    const devs=byC[comp],m=COMPS[comp],cnt=devs.filter(d=>d.active&&d.adj>0).length;
+    html+=`<div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${m.c}"></span>${m.l}<span class="tag t-gray">${cnt} active</span></div>
+        <button class="btn btn-s btn-sm" onclick="toggleAF('${comp}')">+ Add</button>
+      </div>`;
+
+    for(const dev of devs){
+      const isA=dev.active&&dev.adj>0, showLF=openLF[dev.id];
+      let badge='';
+      if(!dev.active&&dev.leftDate){
+        const pd=devDays(dev,S.nextSprint.name);
+        badge=`<span class="tag t-red" style="margin-left:6px">inactive · left ${dev.leftDate}${dev.leftSprint===S.nextSprint.name?` · ${pd}d this sprint`:''}</span>`;
+      } else if(dev.leftDate){
+        const pd=devDays(dev,S.nextSprint.name);
+        badge=`<span class="tag t-orange" style="margin-left:6px">⚡ leaving ${dev.leftDate} · ${pd}d this sprint</span>`;
+      }
+      html+=`<div class="dcard ${dev.leftDate&&dev.active?'leaving':''} ${!isA?'gone':''}">
+        <div class="dt">
+          <div class="dav" style="background:${m.c}22;color:${m.c}">${ini(dev.name)}</div>
+          <div class="dm"><div class="dn">${dev.name}${badge}</div><div class="dd">${CL[dev.craft]||dev.craft}${dev.adj===0?' · overhead':''}</div></div>
+          <div class="dar">
+            ${isA?`<button class="btn btn-s btn-xs" onclick="openLeft(${dev.id})">⏸ Set departure</button>`:''}
+            ${!dev.active?`<button class="btn btn-s btn-xs" style="color:var(--green)" onclick="doJoin(${dev.id})">▶ Set return</button>`:''}
+            ${dev.leftDate&&dev.active?`<button class="btn btn-g btn-xs" onclick="clrLeft(${dev.id})">✕ Cancel</button>`:''}
+            <button class="btn btn-d btn-xs" onclick="rmDev(${dev.id})">✕</button>
+          </div>
+        </div>`;
+
+      if(showLF){
+        html+=`<div class="iform">
+          <div class="it">Set last working day — ${dev.name}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div><label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:4px">LAST WORKING DAY</label>
+            <div style="font-size:10px;color:var(--tx3);margin-bottom:5px">They work this day. From the next working day onward they contribute 0 capacity.</div>
+            <input type="date" id="ld_${dev.id}" value="${dev.leftDate||''}" oninput="compLeft(${dev.id})"
+              style="font-size:14px;font-family:inherit;padding:6px;border:1px solid var(--bdr2);border-radius:var(--r)"></div>
+          </div>
+          <div class="cbox" id="lc_${dev.id}"></div>
+          <div class="btns" style="margin-top:10px">
+            <button class="btn btn-p btn-sm" onclick="confLeft(${dev.id})">Confirm departure</button>
+            <button class="btn btn-s btn-sm" onclick="cnxLeft(${dev.id})">Cancel</button>
+          </div>
+        </div>`;
+      }
+      html+=`</div>`;
+    }
+
+    const crafts=Object.keys(C2C).filter(c=>C2C[c]===comp);
+    html+=`<div id="af_${comp}" style="display:${openAF[comp]?'block':'none'};background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rl);padding:12px;margin-top:6px">
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end">
+        <div><label style="font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;display:block;margin-bottom:3px">Full name (match training schedule spelling)</label>
+          <input type="text" id="an_${comp}" placeholder="Full name" style="font-size:13px;font-family:inherit;width:100%;padding:6px;border:1px solid var(--bdr2);border-radius:var(--r)"></div>
+        <div><label style="font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;display:block;margin-bottom:3px">Craft</label>
+          <select id="ac_${comp}" style="font-size:13px;font-family:inherit;width:100%;padding:6px;border:1px solid var(--bdr2);border-radius:var(--r)">${crafts.map(c=>`<option value="${c}" ${C2C[c]===comp?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label style="font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;display:block;margin-bottom:3px">Join date (optional)</label>
+          <input type="date" id="aj_${comp}" style="font-size:13px;font-family:inherit;padding:6px;border:1px solid var(--bdr2);border-radius:var(--r)"></div>
+        <button class="btn btn-p btn-sm" onclick="addDev('${comp}')">Add</button>
+      </div>
+    </div></div>`;
+  }
+
+  if(oh.length){
+    html+=`<div style="margin-bottom:20px"><div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--tx3)">Overhead / TL</div>`;
+    for(const dev of oh) html+=`<div class="dcard gone"><div class="dt"><div class="dav" style="background:var(--sur2);color:var(--tx3)">${ini(dev.name)}</div><div class="dm"><div class="dn">${dev.name}</div><div class="dd">${CL[dev.craft]} — not counted toward delivery</div></div><div class="dar"><button class="btn btn-d btn-xs" onclick="rmDev(${dev.id})">✕</button></div></div></div>`;
+    html+=`</div>`;
+  }
+
+  document.getElementById('team-view').innerHTML=html;
+}
+
+function openLeft(id){openLF[id]=true;renderTeam();setTimeout(()=>{const e=document.getElementById('ld_'+id);if(e)e.focus();},50);}
+function cnxLeft(id){openLF[id]=false;renderTeam();}
+function compLeft(id){
+  const el=document.getElementById('ld_'+id);if(!el||!el.value)return;
+  const ld=el.value,sn=sprint4date(ld),box=document.getElementById('lc_'+id);if(!box)return;
+  if(!sn){box.style.display='block';box.innerHTML='⚠ Date not in any known sprint.';return;}
+  const r=SD[sn],worked=wdays(r.s,ld),full=wdays(r.s,r.e);
+  const dev=S.team.find(d=>d.id===id),comp=C2C[dev?.craft];
+  box.style.display='block';
+  box.innerHTML=`<strong>Sprint: ${sn}</strong> (${r.s} – ${r.e})<br>Days worked before departure: <strong>${worked} of ${full}</strong><br>${comp?`When closing ${sn}: enter <strong>${worked}</strong> for "${COMPS[comp]?.l}" days.`:''}`;
+}
+function confLeft(id){
+  const el=document.getElementById('ld_'+id);if(!el||!el.value){alert('Enter a date first.');return;}
+  const dev=S.team.find(d=>d.id===id);if(!dev)return;
+  dev.leftDate=el.value;dev.leftSprint=sprint4date(el.value);dev.active=false;
+  openLF[id]=false;save();renderAll();
+}
+function doJoin(id){
+  const jd=prompt('First day back (YYYY-MM-DD):');if(!jd||!/\d{4}-\d{2}-\d{2}/.test(jd))return;
+  const dev=S.team.find(d=>d.id===id);if(!dev)return;
+  dev.joinDate=jd;dev.joinSprint=sprint4date(jd);dev.active=true;dev.leftDate=null;dev.leftSprint=null;
+  save();renderAll();
+}
+function clrLeft(id){const d=S.team.find(d=>d.id===id);if(d){d.leftDate=null;d.leftSprint=null;}save();renderAll();}
+function toggleAF(comp){openAF[comp]=!openAF[comp];renderTeam();}
+function addDev(comp){
+  const ne=document.getElementById('an_'+comp),ce=document.getElementById('ac_'+comp),je=document.getElementById('aj_'+comp);
+  if(!ne||!ne.value.trim())return;
+  const jd=je?.value||null;
+  S.team.push({id:S.nextDevId++,name:ne.value.trim(),craft:ce?.value||'FE',adj:ce?.value==='TL'?0:100,active:true,leftDate:null,leftSprint:null,joinDate:jd,joinSprint:jd?sprint4date(jd):null});
+  openAF[comp]=false;save();renderAll();
+}
+function rmDev(id){if(!confirm('Remove permanently?'))return;S.team=S.team.filter(d=>d.id!==id);S.exceptions=S.exceptions.filter(e=>e.devId!==id);save();renderAll();}
+
+// ═══════════════════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════════════════
+function renderHistory(hl){
+  const rev=[...S.history].reverse(), win=new Set(S.history.slice(-5).map(r=>r.sprint));
+  const HF=[{k:'be_sp',l:'BE SPs'},{k:'be_d',l:'BE d'},{k:'web_sp',l:'Web SPs'},{k:'web_d',l:'Web d'},{k:'ios_sp',l:'iOS SPs'},{k:'ios_d',l:'iOS d'},{k:'and_sp',l:'And SPs'},{k:'and_d',l:'And d'},{k:'dev_sp',l:'Dev'},{k:'man_sp',l:'Man'},{k:'aut_sp',l:'Auto SPs'},{k:'tst_d',l:'Tst/Auto d'},{k:'auto_d',l:'(eff auto d)'}];
+  const th='<tr><th>Sprint</th>'+HF.map(f=>`<th class="num">${f.l}</th>`).join('')+'<th class="num">Tst total</th><th>Web era</th><th>Window</th><th style="min-width:90px">Actions</th></tr>';
+  const tb=rev.map(r=>{
+    const tc=(r.dev_sp||0)+(r.man_sp||0),isN=r.sprint===hl,isE=editRow===r.sprint;
+    const era=(r.webDevs||1)===2?'<span style="background:var(--amber-s);color:var(--amber);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">2 FE devs</span>':'<span style="background:var(--green-s);color:var(--green);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">Kostis only</span>';
+    const inw=win.has(r.sprint)?'<span style="background:var(--green-s);color:var(--green);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">✓ in window</span>':'<span style="background:var(--sur2);color:var(--tx3);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600">rolled off</span>';
+    if(isE)return`<tr style="background:#FFF8E0"><td style="font-weight:700;white-space:nowrap">${r.sprint}</td>${HF.map(f=>`<td><input id="he_${f.k}" type="number" value="${r[f.k]||0}" step="0.5" style="width:50px;font-size:11px;text-align:right;font-family:monospace;border:1px solid var(--bdr2);border-radius:3px"></td>`).join('')}<td class="num">${tc}</td><td>${era}</td><td>${inw}</td><td style="white-space:nowrap"><button class="btn btn-p btn-xs" onclick="saveEdit('${r.sprint}')">✓</button> <button class="btn btn-s btn-xs" onclick="editRow=null;renderHistory()">✕</button></td></tr>`;
+    return`<tr class="${isN?'row-new':''}"><td style="font-weight:${isN?700:400};white-space:nowrap">${isN?'★ ':''} ${r.sprint}</td>${HF.map(f=>`<td class="num">${r[f.k]||0}</td>`).join('')}<td class="num" style="font-weight:600">${tc}</td><td>${era}</td><td>${inw}</td><td style="white-space:nowrap"><button class="btn btn-s btn-xs" onclick="editRow='${r.sprint}';renderHistory('${r.sprint}')">✎</button> <button class="btn btn-d btn-xs" onclick="if(confirm('Delete?')){S.history=S.history.filter(r=>r.sprint!=='${r.sprint}');editRow=null;save();renderAll();}">✕</button></td></tr>`;
+  }).join('');
+  document.getElementById('hist-tbl').innerHTML=`<thead>${th}</thead><tbody>${tb}</tbody>`;
+}
+function saveEdit(sn){
+  const idx=S.history.findIndex(r=>r.sprint===sn);if(idx===-1)return;
+  ['be_sp','be_d','web_sp','web_d','ios_sp','ios_d','and_sp','and_d','dev_sp','man_sp','aut_sp','tst_d','auto_d'].forEach(k=>{const e=document.getElementById('he_'+k);if(e)S.history[idx][k]=parseFloat(e.value)||0;});
+  editRow=null;save();renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TRENDS
+// ═══════════════════════════════════════════════════════════════
+const CC=[{k:'be',c:'backend',col:'#1B4FD8',d:false},{k:'web',c:'web',col:'#1A6B45',d:false},{k:'ios',c:'ios',col:'#B0295A',d:false},{k:'and',c:'android',col:'#7A4B00',d:false},{k:'tst',c:'testing',col:'#4A2E9E',d:true},{k:'aut',c:'automation',col:'#2A1E7A',d:true}];
+let vc=null,tc2=null,cm='sp',hc={},ci=false;
+
+function cv(r,k,m){
+  if(k==='tst'){const sp=(r.dev_sp||0)+(r.man_sp||0);if(m==='sp')return sp;if(m==='days')return r.tst_d||0;return r.tst_d>0?sp/r.tst_d:null;}
+  if(k==='aut'){if(m==='sp')return r.aut_sp||0;if(m==='days')return r.auto_d||0;return r.auto_d>0?r.aut_sp/r.auto_d:null;}
+  const mp={be:{sp:'be_sp',d:'be_d'},web:{sp:'web_sp',d:'web_d'},ios:{sp:'ios_sp',d:'ios_d'},and:{sp:'and_sp',d:'and_d'}};
+  if(m==='sp')return r[mp[k].sp]||0;if(m==='days')return r[mp[k].d]||0;
+  const s=r[mp[k].sp]||0,d=r[mp[k].d]||1;return d>0?s/d:null;
+}
+
+const dp={id:'dp',afterDraw(chart){
+  const labels=chart.data.labels;
+  const q2s1=labels?.findIndex(l=>l==='Q2S1');
+  if(q2s1<0)return;
+  const x=chart.scales.x.getPixelForValue(q2s1);
+  const{top,bottom}=chart.chartArea,ctx=chart.ctx;
+  ctx.save();ctx.setLineDash([5,3]);ctx.strokeStyle='rgba(160,36,14,.45)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+  ctx.setLineDash([]);ctx.font='10px DM Sans';ctx.fillStyle='rgba(160,36,14,.6)';ctx.fillText('Ioannis left',x+4,top+12);
+  ctx.restore();
+}};
+
+function initTrends(){
+  if(ci)return;ci=true;
+  const labels=S.history.map(r=>r.sprint.replace('2026_',''));
+  const ds=CC.map(c=>({label:COMPS[c.c].l,data:S.history.map(r=>cv(r,c.k,cm)),borderColor:c.col,backgroundColor:c.col+'18',borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:c.col,tension:.3,fill:false,borderDash:c.d?[5,3]:[],hidden:!!hc[c.k]}));
+  const bo={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y!=null?(cm==='ff'?c.parsed.y.toFixed(3):c.parsed.y):'—'}`}}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},autoSkip:false,maxRotation:45}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10}},title:{display:true,text:{sp:'Story points',ff:'Focus factor',days:'Productive days'}[cm],font:{size:10}}}}};
+  vc=new Chart(document.getElementById('vchart'),{type:'line',data:{labels,datasets:ds},options:bo,plugins:[dp]});
+  const tots=S.history.map(r=>(r.be_sp||0)+(r.ios_sp||0)+(r.web_sp||0)+(r.and_sp||0)+(r.dev_sp||0)+(r.man_sp||0)+(r.aut_sp||0));
+  const avg=Math.round(tots.reduce((a,b)=>a+b)/tots.length);
+  tc2=new Chart(document.getElementById('tchart'),{type:'bar',data:{labels,datasets:[{label:'Total',data:tots,backgroundColor:tots.map(v=>v>=avg?'#1A6B4566':'#1B4FD840'),borderColor:tots.map(v=>v>=avg?'#1A6B45':'#1B4FD8'),borderWidth:1.5,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` Total: ${c.parsed.y} SPs (avg ${avg})`}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},autoSkip:false,maxRotation:45}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10}}}}}});
+  renderLegend();
+}
+function renderLegend(){document.getElementById('chart-leg').innerHTML=CC.map(c=>`<div class="li${hc[c.k]?' dim':''}" onclick="toggleCC('${c.k}')"><span class="ll" style="background:${c.d?`repeating-linear-gradient(90deg,${c.col} 0,${c.col} 4px,transparent 4px,transparent 7px)`:c.col}"></span>${COMPS[c.c].l}</div>`).join('');}
+function toggleCC(k){hc[k]=!hc[k];if(vc){vc.data.datasets.find(d=>d.label===COMPS[CC.find(c=>c.k===k).c].l).hidden=!!hc[k];vc.update();}renderLegend();}
+function setChartMode(m,el){cm=m;document.querySelectorAll('.ctb').forEach(b=>b.classList.remove('on'));el.classList.add('on');if(vc){vc.data.datasets=CC.map(c=>({label:COMPS[c.c].l,data:S.history.map(r=>cv(r,c.k,m)),borderColor:c.col,backgroundColor:c.col+'18',borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:c.col,tension:.3,fill:false,borderDash:c.d?[5,3]:[],hidden:!!hc[c.k]}));vc.options.scales.y.title.text={sp:'Story points',ff:'Focus factor',days:'Productive days'}[m];vc.update();}renderLegend();}
+
+// ═══════════════════════════════════════════════════════════════
+// OUTPUT
+// ═══════════════════════════════════════════════════════════════
+function renderOutput(){
+  const{f,b,buf,com,avg,last5}=pipe();
+  const adl=S.adlCommitted[S.nextSprint.name]||{},hasADL=adl.backend!=null;
+  const vel=k=>hasADL&&adl[k]!=null?adl[k]:Math.round(buf[k]);
+  const myrto=S.team.find(d=>d.name==='Myrto Salvaraki');
+  const myrtoD=myrto?devDays(myrto,S.nextSprint.name):0;
+  const tasos=S.team.find(d=>d.name==='Anastasios Vellis');
+  const tasosD=tasos?devDays(tasos,S.nextSprint.name):0;
+  const me=mixedWeb(last5);
+  const trNotes=[...new Set(trns4sprint(S.nextSprint.name).map(t=>`${t.dn.split(' ')[0]}: ${t.l} (${t.h}h)`))];
+  const lines=[
+    `${S.nextSprint.name} — Salvador Sprint Velocity`,
+    trNotes.length?`Trainings: ${trNotes.join(' · ')}`:null,
+    ``,
+    `Web:        ${vel('web')} SPs  (Kostis Podaras — sole Web developer from Q2S1)`,
+    `Backend:    ${vel('backend')} SPs  (Konstantinos Tsomis)`,
+    `iOS:        ${vel('ios')} SPs  (Christian Zarmakoupis)`,
+    `Android:    ${vel('android')} SPs  (Konstantinos Antoniou)`,
+    ``,
+    `Testing Component:    ${vel('testing')} SPs  (Asimina Alafragki)`,
+    `Automation Component: ${vel('automation')} SPs  (Myrto ${myrtoD}d + Tasos ${tasosD}d = ${S.nextSprint.cap.automation}d)`,
+    ``,
+    hasADL&&adl.notes?`Notes: ${adl.notes}`:null,
+    ``,
+    `Calculation pipeline`,
+    `  Avg FF (last 5):  BE ${avg.backend.toFixed(4)} · Web ${avg.web.toFixed(4)} · iOS ${avg.ios.toFixed(4)} · And ${avg.android.toFixed(4)} · Tst ${avg.testing.toFixed(4)} · Auto ${avg.automation.toFixed(4)}`,
+    `  Adj days:         BE ${S.nextSprint.cap.backend} · Web ${S.nextSprint.cap.web} · iOS ${S.nextSprint.cap.ios} · And ${S.nextSprint.cap.android} · Tst/SET/QA ${S.nextSprint.cap.testing} · Auto ${S.nextSprint.cap.automation}`,
+    `  Formula:          BE ${Math.round(f.backend)} · Web ${Math.round(f.web)} · iOS ${Math.round(f.ios)} · And ${Math.round(f.android)} · Tst ${Math.round(f.testing)} · Auto ${Math.round(f.automation)}`,
+    `  AI boost:         BE+${S.aiBoost.backend}% Web+${S.aiBoost.web}% iOS+${S.aiBoost.ios}% And+${S.aiBoost.android}% Tst+${S.aiBoost.testing}% Auto+${S.aiBoost.automation}%`,
+    `  + ${UP} SPs unplanned buffer per component`,
+    hasADL?`  ADL qualitative adjustment applied.`:`  ADL not set — showing formula + buffer.`,
+    me?`  ⚠ Web avg FF: mixed-era (${me.tc}/5 sprints had 2 FE devs). Self-corrects in ${me.self} sprint${me.self!==1?'s':''}.`:null,
+    myrto?.leftDate?`  ⚡ Automation: Myrto ${myrtoD}d (leaves ${myrto.leftDate}) + Tasos ${tasosD}d. From Q2S4: Tasos only.`:null,
+  ].filter(l=>l!=null).join('\n');
+  document.getElementById('outbox').textContent=lines;
+}
+function copy(){navigator.clipboard.writeText(document.getElementById('outbox').textContent).catch(()=>{});}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION & INIT
+// ═══════════════════════════════════════════════════════════════
+const TABS={
+  velocity: renderVelocity,
+  close:    ()=>{renderClose();},
+  capacity: renderCapacity,
+  adl:      renderADL,
+  team:     renderTeam,
+  history:  ()=>renderHistory(null),
+  trends:   ()=>initTrends(),
+  output:   renderOutput,
+};
+function showTab(name){
+  document.querySelectorAll('[id^="tab-"]').forEach(e=>e.classList.add('hidden'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  document.querySelectorAll('.ni').forEach(e=>e.classList.toggle('on',e.dataset.t===name));
+  TABS[name]?.();
+}
+document.querySelectorAll('.ni').forEach(e=>e.addEventListener('click',()=>showTab(e.dataset.t)));
+
+function renderAll(){
+  const active=document.querySelector('.ni.on')?.dataset?.t||'velocity';
+  TABS[active]?.();
+  renderHistory(null);
+  renderOutput();
+}
+
+// Boot
+load();
+showTab('velocity');
+</script>
+</body>
+</html>
